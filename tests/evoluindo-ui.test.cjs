@@ -29,6 +29,9 @@ test('publica a gestão visual de disciplinas para professor e aluno', () => {
   matchCode(source, /bank-questions/);
   matchCode(source, /create-simulation/);
   matchCode(source, /simulation-start/);
+  // O professor abre qualquer aula da disciplina para apresentar (base em demonstração, personalizada em leitura).
+  matchCode(source, /data-open-lesson/);
+  matchCode(source, /teacherPreview\(lesson\.legacy_lesson_id\)/);
   // Questionário uma pergunta por vez, com temporizador opcional.
   matchCode(source, /simulation-answer/);
   matchCode(source, /questionSeconds/);

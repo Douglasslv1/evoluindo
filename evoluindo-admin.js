@@ -71,6 +71,9 @@
       .querySelectorAll('[data-new-lesson]')
       .forEach(button => (button.onclick = () => openLessonForm(button.dataset.newLesson)));
     section
+      .querySelectorAll('[data-open-lesson]')
+      .forEach(button => (button.onclick = () => openTeacherLesson(button.dataset.openLesson)));
+    section
       .querySelectorAll('[data-edit-lesson]')
       .forEach(
         button =>
@@ -255,7 +258,7 @@
                 const published = links.some(
                   link => link.class_id === selectedClass && link.lesson_id === lesson.id && link.published
                 );
-                return `<article><label class="lesson-publish"><input type="checkbox" data-publish-lesson="${escapeHtml(lesson.id)}" ${published ? 'checked' : ''}><span>${published ? 'Publicada' : 'Não publicada'}</span></label><div><b>${escapeHtml(lesson.title)}</b><small>${lesson.minutes} min · ${lesson.legacy_lesson_id ? 'Aula interativa Evoluindo' : 'Conteúdo personalizado'}</small></div>${lesson.legacy_lesson_id ? '<span class="system-content">CONTEÚDO BASE</span>' : `<div class="lesson-actions"><button type="button" class="text-btn" data-edit-lesson="${escapeHtml(lesson.id)}" data-lesson-subject="${escapeHtml(subject.id)}">Editar</button><button type="button" class="text-btn danger" data-delete-lesson="${escapeHtml(lesson.id)}">Arquivar</button></div>`}</article>`;
+                return `<article><label class="lesson-publish"><input type="checkbox" data-publish-lesson="${escapeHtml(lesson.id)}" ${published ? 'checked' : ''}><span>${published ? 'Publicada' : 'Não publicada'}</span></label><div><b>${escapeHtml(lesson.title)}</b><small>${lesson.minutes} min · ${lesson.legacy_lesson_id ? 'Aula interativa Evoluindo' : 'Conteúdo personalizado'}</small></div><div class="lesson-actions"><button type="button" class="primary small-btn" data-open-lesson="${escapeHtml(lesson.id)}">Abrir aula ↗</button>${lesson.legacy_lesson_id ? '<span class="system-content">CONTEÚDO BASE</span>' : `<button type="button" class="text-btn" data-edit-lesson="${escapeHtml(lesson.id)}" data-lesson-subject="${escapeHtml(subject.id)}">Editar</button><button type="button" class="text-btn danger" data-delete-lesson="${escapeHtml(lesson.id)}">Arquivar</button>`}</div></article>`;
               })
               .join('') || '<div class="empty compact">Nenhuma aula cadastrada nesta disciplina.</div>'
           }</div></section>`;
@@ -263,6 +266,29 @@
         .join('') ||
       '<div class="empty compact">Associe uma disciplina à turma para organizar suas aulas.</div>'
     }</div></div>`;
+  }
+
+  // Professor abre qualquer aula da disciplina para apresentar à turma, publicada ou não.
+  // Aulas base (1 a 10): modo demonstração com estações, laboratórios e missões, sem registrar XP.
+  // Aulas personalizadas: o conteúdo cadastrado, com botão para voltar ao painel.
+  function openTeacherLesson(id) {
+    const lesson = (teacher.lessons || []).find(item => item.id === id);
+    if (!lesson) return toast('Aula não encontrada.');
+    if (lesson.legacy_lesson_id) return teacherPreview(lesson.legacy_lesson_id);
+    activeLesson = { ...lesson, kind: 'content', tasks: [] };
+    lessonPage();
+    const back = document.getElementById('back-map');
+    if (back) {
+      back.textContent = '← Voltar ao painel';
+      back.onclick = teacherHome;
+    }
+    document
+      .getElementById('screen')
+      .insertAdjacentHTML(
+        'afterbegin',
+        '<div class="preview-banner">MODO PROFESSOR · Visualização do conteúdo para apresentar à turma.</div>'
+      );
+    window.scrollTo(0, 0);
   }
 
   function openLessonForm(subjectId, id = null) {

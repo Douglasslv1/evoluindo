@@ -2433,3 +2433,12 @@ summary b {
   font-size: 13px;
   color: var(--evo-navy);
 }
+.lesson-catalog .lesson-actions {
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+}
+.small-btn {
+  padding: 7px 12px;
+  font-size: 12px;
+}
