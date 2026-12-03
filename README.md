@@ -43,8 +43,8 @@ Para uma instalação nova, o banco precisa ser criado e configurado na sua cont
 - O sistema gera um **código pessoal**, diferente do código da turma. O aluno baixa um cartão e guarda seu PIN.
 - Próximos acessos, inclusive em outro dispositivo: código pessoal + PIN.
 - Só é possível abrir e enviar atividades das aulas liberadas. As liberações são conferidas a cada 30 segundos e em toda abertura/entrega.
-- Missões aprovadas dão XP uma única vez. Não há desconto por tentativa errada.
-- Respostas abertas e projetos ficam em avaliação. O professor aprova ou pede revisão com devolutiva.
+- Missões aprovadas dão XP uma única vez. Cada tentativa errada tira 20% do valor da missão, até o mínimo de 20% (100 XP → 80 → 60 → 40 → 20). Enviar sem escolher resposta não conta como erro, e os laboratórios de construção (comunicado no editor e slides) não perdem XP.
+- A partir da Aula 3, todas as missões são corrigidas na hora (múltipla escolha, fórmulas, ordenação, SQL e laboratórios). Só os bônus das Aulas 1 e 2 têm resposta aberta, avaliada pelo professor, que aprova ou pede revisão com devolutiva.
 - Uma aula com as três missões essenciais aprovadas gera uma insígnia. A quarta missão é bônus opcional.
 - O passaporte mostra XP, entregas, devolutivas e a nota oficial separadamente.
 - Rascunhos ficam no navegador por aluno/missão. Entregas enviadas ficam no servidor. Um rascunho não enviado não acompanha o aluno em outro dispositivo.

@@ -2,7 +2,7 @@
 
 O conteúdo é universal. Os grupos servem apenas para acesso, liberação e acompanhamento; não definem a área profissional dos exemplos. Cada encontro combina explicação, experimentação, discussão e prática, com 180 minutos sugeridos.
 
-As quatro missões por aula foram preservadas. A exploração das estações e os laboratórios livres ampliam a aprendizagem sem duplicar o XP. Dicas não retiram pontos. As respostas abertas continuam recebendo devolutiva do professor.
+As quatro missões por aula foram preservadas. A exploração das estações e os laboratórios livres ampliam a aprendizagem sem duplicar o XP. Dicas não retiram pontos; cada tentativa errada em uma missão tira 20% do valor dela (até o mínimo de 20%). A partir da Aula 3, as atividades que eram de resposta aberta passaram a ser de múltipla escolha, corrigidas na hora: as orientações de "Fechamento e avaliação" sobre respostas abertas valem só para os bônus das Aulas 1 e 2.
 
 Nas duplas, alternem operador e orientador. Quem orienta faz perguntas e não assume o mouse. Quem já conhece o básico deve justificar escolhas, testar variações e fazer o aprofundamento. Quem começa pode repetir os experimentos e praticar seleção, digitação e navegação. O professor ajusta o ritmo conforme a participação.
 

@@ -16,9 +16,9 @@
   };
   if (typeof xp === 'function' && !xp.evoluindo) {
     const activityXp = xp;
-    // Usa o total calculado no servidor (missões, simulados e duelos); a soma local fica só como reserva.
+    // Missões aprovadas (state.progress, atualizado a cada entrega) + simulados e duelos (state.xpEvents).
+    // É a mesma soma do extrato do servidor, mas acompanha a entrega na hora, sem esperar a próxima atualização.
     xp = function () {
-      if (state?.xpStatement) return state.xpStatement.total;
       return (
         activityXp() + (state?.xpEvents || []).reduce((total, event) => total + Number(event.xp || 0), 0)
       );

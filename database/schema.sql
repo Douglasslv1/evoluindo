@@ -229,6 +229,12 @@ create table if not exists public.interface_submissions (
   updated_at timestamptz not null default now(),
   unique (student_id, task_id)
 );
+-- Perda de XP por tentativa errada (2026-12-03): conta os erros e registra a tentativa errada ("retry").
+alter table public.interface_submissions add column if not exists wrong_attempts integer not null default 0;
+alter table public.interface_submissions drop constraint if exists interface_submissions_wrong_attempts_check;
+alter table public.interface_submissions add constraint interface_submissions_wrong_attempts_check check (wrong_attempts >= 0);
+alter table public.interface_submissions drop constraint if exists interface_submissions_status_check;
+alter table public.interface_submissions add constraint interface_submissions_status_check check (status in ('pending','approved','revision','retry'));
 create index if not exists interface_students_class on public.interface_students(class_id);
 create index if not exists interface_submissions_student on public.interface_submissions(student_id);
 create index if not exists interface_submissions_class on public.interface_submissions(class_id);
@@ -259,6 +265,7 @@ insert into public.interface_schema_migrations(id) values ('evoluindo-2026-11-08
 insert into public.interface_schema_migrations(id) values ('evoluindo-2026-11-12-dificuldade') on conflict do nothing;
 insert into public.interface_schema_migrations(id) values ('evoluindo-2026-11-17-diagnostico') on conflict do nothing;
 insert into public.interface_schema_migrations(id) values ('evoluindo-2026-11-17-uma-por-vez') on conflict do nothing;
+insert into public.interface_schema_migrations(id) values ('evoluindo-2026-12-03-tentativas') on conflict do nothing;
 create or replace function public.interface_take_limit(p_key text,p_max integer)
 returns boolean language plpgsql security definer set search_path=public as $$
 declare n integer;

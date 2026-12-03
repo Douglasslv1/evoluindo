@@ -27,7 +27,8 @@ with expected(table_name, column_name) as (values
   ('interface_questions','difficulty'),
   ('interface_simulations','kind'),
   ('interface_simulations','question_seconds'),
-  ('interface_simulation_attempts','current_started_at')
+  ('interface_simulation_attempts','current_started_at'),
+  ('interface_submissions','wrong_attempts')
 )
 select e.table_name || '.' || e.column_name as missing_column
 from expected e

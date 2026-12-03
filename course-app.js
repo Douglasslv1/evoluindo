@@ -427,12 +427,32 @@ function openTask(id) {
   taskPage();
   window.scrollTo(0, 0);
 }
+// Quanto a missão vale agora: o servidor desconta 20% por tentativa errada (mínimo de 20%).
+function missionValue(t) {
+  const p = progressFor(t.id);
+  if (p?.status === 'approved') return { text: `+${p.xp} XP recebidos`, approved: true };
+  if (p?.wrong_attempts && p.available_xp !== null && p.available_xp !== undefined)
+    return {
+      text: `Vale ${p.available_xp} de ${t.xp} XP`,
+      detail: `${p.wrong_attempts} tentativa${p.wrong_attempts === 1 ? '' : 's'} errada${p.wrong_attempts === 1 ? '' : 's'}`
+    };
+  return { text: `Vale ${t.xp} XP` };
+}
+// Volta para a lista de missões da aula (e não para o topo da página).
+function backToMissions() {
+  if (busy) return toast('Aguarde a confirmação da entrega.');
+  lessonPage();
+  requestAnimationFrame(() => $('#lesson-missions')?.scrollIntoView({ block: 'start' }));
+}
 function taskPage() {
   view = 'task';
-  const t = activeTask;
+  const t = activeTask,
+    teacherReview = ['review', 'project'].includes(t.type);
+  // Botões principais grandes e sempre à vista: voltar no topo e uma barra fixa no rodapé com voltar e enviar.
   $('#screen').innerHTML =
-    `<section class="page task-page"><button class="text-btn" id="back-lesson">← Aula ${lessonNumber(activeLesson)} / ${e(activeLesson.title)}</button><div class="task-title"><div><div class="eyebrow">${t.bonus ? '✦ BÔNUS OPCIONAL' : 'LABORATÓRIO INTERATIVO'} / AULA ${lessonNumber(activeLesson)}</div><h1>${e(t.title)}</h1></div><div class="xp-tag">+${t.xp}<small>XP</small></div></div><p class="lead wide">${e(t.prompt)}</p><div id="task-status"></div><div id="workspace"></div><div class="task-tools"><details ${guide ? 'open' : ''}><summary>◎ Preciso de uma dica</summary><p>${e(t.hint || 'Leia o enunciado e teste uma pequena mudança por vez.')}</p></details><p class="muted small">Seu rascunho fica neste navegador. Somente entregas enviadas ficam registradas no servidor.</p></div><div class="submit-row"><button class="ghost" id="reset-draft">Recomeçar rascunho ↺</button><button class="primary" id="submit-task">${['review', 'project'].includes(t.type) ? 'Enviar ao professor ↗' : 'Conferir minha missão ↗'}</button></div></section>`;
-  $('#back-lesson').onclick = lessonPage;
+    `<section class="page task-page"><div class="task-nav"><button class="back-btn" id="back-lesson">← Voltar às missões</button><span class="task-crumb">Aula ${lessonNumber(activeLesson)} · ${e(activeLesson.title)}</span></div><div class="task-title"><div><div class="eyebrow">${t.bonus ? '✦ BÔNUS OPCIONAL' : 'LABORATÓRIO INTERATIVO'} / AULA ${lessonNumber(activeLesson)}</div><h1>${e(t.title)}</h1></div><div class="xp-tag">+${t.xp}<small>XP</small></div></div><p class="lead wide task-prompt">${e(t.prompt)}</p><div id="task-status"></div><div id="workspace"></div><div class="task-tools"><details ${guide ? 'open' : ''}><summary>◎ Preciso de uma dica</summary><p>${e(t.hint || 'Leia o enunciado e teste uma pequena mudança por vez.')}</p></details><p class="muted small">Seu rascunho fica neste navegador. Somente entregas enviadas ficam registradas no servidor. <button class="text-btn" id="reset-draft">Recomeçar rascunho ↺</button></p></div><div class="task-actionbar" role="region" aria-label="Ações da missão"><button class="back-btn" id="back-lesson-bottom">← Voltar às missões</button><div class="task-value" id="task-value"></div><button class="submit-btn" id="submit-task">${teacherReview ? 'Enviar ao professor ✓' : 'Enviar resposta ✓'}</button></div></section>`;
+  $('#back-lesson').onclick = backToMissions;
+  $('#back-lesson-bottom').onclick = backToMissions;
   $('#reset-draft').onclick = () => {
     if (busy) return toast('Aguarde a confirmação da entrega.');
     draft = {};
@@ -449,6 +469,10 @@ function updateTaskStatus() {
   $('#task-status').innerHTML = p
     ? `<div class="feedback ${p.status}"><b>${labelStatus(p.status)}${p.status === 'approved' ? ' · +' + p.xp + ' XP' : ''}</b><p>${e(p.feedback)}</p></div>`
     : '';
+  const value = missionValue(activeTask);
+  if ($('#task-value'))
+    $('#task-value').innerHTML =
+      `<b class="${value.approved ? 'done' : ''}">${e(value.text)}</b>${value.detail ? `<small>${e(value.detail)}</small>` : ''}`;
 }
 async function submitTask() {
   if (busy) return;
@@ -464,7 +488,7 @@ async function submitTask() {
     updateTaskStatus();
     if (response.result.status === 'retry')
       $('#task-status').innerHTML =
-        `<div class="feedback retry" role="status"><b>Vamos experimentar de novo.</b><p>${e(response.result.feedback)}</p></div>`;
+        `<div class="feedback retry" role="status"><b>${response.result.wrong_attempts ? 'Resposta incorreta. Tente de novo.' : 'Vamos experimentar de novo.'}</b><p>${e(response.result.feedback)}</p></div>`;
     else {
       toast(
         response.result.status === 'approved'
@@ -485,15 +509,15 @@ async function submitTask() {
     busy = false;
     b.disabled = false;
     b.textContent = ['review', 'project'].includes(activeTask.type)
-      ? 'Enviar ao professor ↗'
-      : 'Conferir minha missão ↗';
+      ? 'Enviar ao professor ✓'
+      : 'Enviar resposta ✓';
   }
 }
 function renderWorkspace() {
   const t = activeTask,
     w = $('#workspace');
   if (t.type === 'choice') {
-    w.innerHTML = `<div class="workspace"><div class="eyebrow">ESCOLHA UMA ALTERNATIVA</div><div class="options">${t.options.map((v, i) => `<label class="option"><input type="radio" name="option" value="${i}" ${draft.option === i ? 'checked' : ''}><span>${'ABC'[i]}</span>${e(v)}</label>`).join('')}</div></div>`;
+    w.innerHTML = `<div class="workspace"><div class="eyebrow">ESCOLHA UMA ALTERNATIVA</div><div class="options">${t.options.map((v, i) => `<label class="option"><input type="radio" name="option" value="${i}" ${draft.option === i ? 'checked' : ''}><span>${String.fromCharCode(65 + i)}</span>${e(v)}</label>`).join('')}</div></div>`;
     $$('[name=option]').forEach(
       x =>
         (x.onchange = () => {
