@@ -59,6 +59,14 @@ $('#modal').oncancel = ev => ev.preventDefault();
 function format(n) {
   return Number(n).toLocaleString('pt-BR');
 }
+// Total de missões e de XP do curso, enviado pelo servidor (aluno: state; professor: teacher).
+function courseTotals() {
+  const totals =
+    state?.role === 'teacher'
+      ? (typeof teacher !== 'undefined' && teacher?.courseTotals) || null
+      : state?.courseTotals;
+  return totals || { missions: 42, xp: 4500 };
+}
 function xp() {
   return (state?.progress || []).reduce((n, r) => n + (r.status === 'approved' ? r.xp : 0), 0);
 }
@@ -124,7 +132,7 @@ function updateSidebar() {
   }
   $('#header-class').textContent = state.classroom.name;
   $('#sidebar-status').innerHTML =
-    `<div class="side-stat"><span>${e(badgeName().toUpperCase())}</span><strong>${format(xp())}<small> XP</small></strong><div class="track"><i style="width:${xp() >= 3600 ? Math.min(100, (xp() - 3600) / 8) : (xp() % 900) / 9}%"></i></div><p>${xp() >= 3600 ? Math.max(0, 4400 - xp()) : 900 - (xp() % 900)} XP ${xp() >= 3600 ? 'para completar a jornada' : 'até o próximo marco'}</p></div><div class="side-profile"><span class="avatar">${e(state.student.name.slice(0, 1).toUpperCase())}</span><div><b>${e(state.student.name)}</b><small>${e(state.classroom.name)}</small></div></div>`;
+    `<div class="side-stat"><span>${e(badgeName().toUpperCase())}</span><strong>${format(xp())}<small> XP</small></strong><div class="track"><i style="width:${xp() >= 3600 ? Math.min(100, (xp() - 3600) / 8) : (xp() % 900) / 9}%"></i></div><p>${xp() >= 3600 ? Math.max(0, courseTotals().xp - xp()) : 900 - (xp() % 900)} XP ${xp() >= 3600 ? 'para completar a jornada' : 'até o próximo marco'}</p></div><div class="side-profile"><span class="avatar">${e(state.student.name.slice(0, 1).toUpperCase())}</span><div><b>${e(state.student.name)}</b><small>${e(state.classroom.name)}</small></div></div>`;
 }
 function help() {
   modal(
@@ -199,7 +207,7 @@ function map() {
   const opened = state.classroom.released.length,
     total = state.progress.filter(p => p.status === 'approved').length;
   $('#screen').innerHTML =
-    `<section class="page"><div class="map-hero"><div><div class="eyebrow">SUA JORNADA / ${e(state.classroom.name)}</div><h1>Conhecimento<br>que vira <span>ação.</span></h1><p class="lead">Olá, ${e(state.student.name.split(' ')[0])}. Cada missão é uma oportunidade de experimentar. Comece com apoio ou vá além.</p><button class="primary" id="resume">${opened ? 'Ir para uma aula aberta ↗' : 'Ver meu passaporte ↗'}</button></div><div class="xp-console"><div class="console-top"><span>SEU PASSAPORTE DIGITAL</span><span class="live"></span></div><strong>${format(xp())}<small>XP</small></strong><span class="rank">${e(badgeName())}</span><div class="track"><i style="width:${Math.min(100, (total / 40) * 100)}%"></i></div><div class="console-stats"><span><b>${String(total).padStart(2, '0')}</b> missões aprovadas</span><span><b>${String(opened).padStart(2, '0')}</b> aulas abertas</span></div></div></div><div class="section-line"><div><div class="eyebrow">DEZ AULAS / UMA LABORATÓRIO CONECTADA</div><h2>O mapa das suas conquistas.</h2></div><button class="ghost" id="refresh-map">↻ Atualizar liberações</button></div><div class="lesson-grid">${state.lessons
+    `<section class="page"><div class="map-hero"><div><div class="eyebrow">SUA JORNADA / ${e(state.classroom.name)}</div><h1>Conhecimento<br>que vira <span>ação.</span></h1><p class="lead">Olá, ${e(state.student.name.split(' ')[0])}. Cada missão é uma oportunidade de experimentar. Comece com apoio ou vá além.</p><button class="primary" id="resume">${opened ? 'Ir para uma aula aberta ↗' : 'Ver meu passaporte ↗'}</button></div><div class="xp-console"><div class="console-top"><span>SEU PASSAPORTE DIGITAL</span><span class="live"></span></div><strong>${format(xp())}<small>XP</small></strong><span class="rank">${e(badgeName())}</span><div class="track"><i style="width:${Math.min(100, (total / courseTotals().missions) * 100)}%"></i></div><div class="console-stats"><span><b>${String(total).padStart(2, '0')}</b> missões aprovadas</span><span><b>${String(opened).padStart(2, '0')}</b> aulas abertas</span></div></div></div><div class="section-line"><div><div class="eyebrow">DEZ AULAS / UMA LABORATÓRIO CONECTADA</div><h2>O mapa das suas conquistas.</h2></div><button class="ghost" id="refresh-map">↻ Atualizar liberações</button></div><div class="lesson-grid">${state.lessons
       .map(l => {
         const open = state.classroom.released.includes(l.id),
           n = lessonProgress(l.id);
@@ -850,7 +858,7 @@ function teacherPage() {
         : `<div class="teacher-metrics"><article><span>ALUNOS CADASTRADOS</span><strong>${students.length}</strong></article><article><span>AULAS ABERTAS</span><strong>${cls.released.length}<small> / 10</small></strong></article><article><span>ENTREGAS PARA AVALIAR</span><strong>${pending.length}</strong></article><article><span>MISSÕES APROVADAS</span><strong>${submissions.filter(s => s.status === 'approved').length}</strong></article></div><div class="section-line"><div><div class="eyebrow">VOCÊ DEFINE O RITMO</div><h2>Liberação por aula.</h2></div><span class="muted small">Fechar uma aula preserva o progresso.</span></div><div class="release-grid">${teacher.curriculum.map(l => `<article class="release-card ${cls.released.includes(l.id) ? 'released' : ''}"><span class="eyebrow">AULA ${String(l.id).padStart(2, '0')}</span><h3>${e(l.title)}</h3><p>${e(l.subtitle)}</p><div class="button-row"><button class="${cls.released.includes(l.id) ? 'ghost' : 'primary'}" data-release="${l.id}">${cls.released.includes(l.id) ? 'Fechar aula' : 'Liberar aula ↗'}</button><button class="text-btn" data-preview="${l.id}">Explorar</button></div></article>`).join('')}</div><div class="section-line"><div><div class="eyebrow">DEVOLUTIVAS QUE ENSINAM</div><h2>Entregas e projetos.</h2></div><label class="compact-label">Mostrar<select id="delivery-filter"><option value="pending">Aguardando avaliação</option><option value="all">Todas as entregas</option></select></label></div><div id="teacher-deliveries"></div><div class="section-line"><div><div class="eyebrow">ACOMPANHAMENTO INDIVIDUAL</div><h2>Alunos da turma.</h2></div><div class="button-row"><button class="ghost" id="complement-settings">Nota complementar ⚙</button><button class="ghost" id="export-class">Baixar relatório CSV ↓</button></div></div><div class="table-scroll roster"><table><thead><tr><th>Aluno e código pessoal</th><th>XP</th><th>Missões</th><th>Nota oficial</th><th>Nota complementar</th><th>Ações</th></tr></thead><tbody>${students
             .map(s => {
               const records = submissions.filter(r => r.student_id === s.id);
-              return `<tr><td><b>${e(s.name)}</b><small>${e(s.access_code)}</small></td><td>${rosterXpCell(s.id)}</td><td>${records.filter(r => r.status === 'approved').length} / 40</td><td>${s.official_grade === null ? 'Não registrada' : e(s.official_grade) + ' / 10'}</td><td>${complementCell(s.id)}</td><td><button class="text-btn" data-grade="${s.id}">Registrar nota</button><button class="text-btn" data-pin="${s.id}">Redefinir PIN</button></td></tr>`;
+              return `<tr><td><b>${e(s.name)}</b><small>${e(s.access_code)}</small></td><td>${rosterXpCell(s.id)}</td><td>${records.filter(r => r.status === 'approved').length} / ${courseTotals().missions}</td><td>${s.official_grade === null ? 'Não registrada' : e(s.official_grade) + ' / 10'}</td><td>${complementCell(s.id)}</td><td><button class="text-btn" data-grade="${s.id}">Registrar nota</button><button class="text-btn" data-pin="${s.id}">Redefinir PIN</button></td></tr>`;
             })
             .join(
               ''
@@ -1095,7 +1103,7 @@ function complementCell(id) {
 }
 function complementSettings() {
   const current = report.complement,
-    suggested = current?.targetXp || 4400;
+    suggested = current?.targetXp || courseTotals().xp;
   modal(
     `<div class="eyebrow">NOTA COMPLEMENTAR / SEPARADA DA NOTA OFICIAL</div><h2>${e(report.classroom.name)}</h2><p>A nota complementar converte o XP do aluno (missões, simulados e duelos) em pontos extras, proporcionalmente, até o máximo definido. Ela não altera a nota oficial: aparece ao lado dela no relatório, no CSV e no passaporte do aluno.</p><form id="complement-form"><div class="form-columns"><label>Pontos máximos (0 desativa)<input name="maxPoints" type="number" min="0" max="10" step="0.1" required value="${current?.maxPoints ?? 0}"></label><label>XP para a nota máxima<input name="targetXp" type="number" min="100" max="100000" step="1" required value="${suggested}"></label></div><p class="muted small" id="complement-preview"></p><p id="complement-error" class="form-error" role="alert"></p><button class="primary" type="submit">Salvar configuração</button></form>`
   );
@@ -1105,7 +1113,7 @@ function complementSettings() {
         target = Number(form.elements.targetXp.value);
       $('#complement-preview').textContent =
         max > 0 && target > 0
-          ? `Exemplo: ${format(Math.round(target / 2))} XP valem ${String(Math.round((max / 2) * 10) / 10).replace('.', ',')} ponto(s); ${format(target)} XP ou mais valem ${String(max).replace('.', ',')}. As 40 missões somam 4.400 XP.`
+          ? `Exemplo: ${format(Math.round(target / 2))} XP valem ${String(Math.round((max / 2) * 10) / 10).replace('.', ',')} ponto(s); ${format(target)} XP ou mais valem ${String(max).replace('.', ',')}. As ${courseTotals().missions} missões somam ${format(courseTotals().xp)} XP.`
           : 'Com 0 ponto máximo, a nota complementar fica desativada para esta turma.';
     };
   form.oninput = preview;
@@ -1200,7 +1208,7 @@ map = function () {
     opened = available.length,
     total = state.progress.filter(record => record.status === 'approved').length;
   $('#screen').innerHTML =
-    `<section class="page"><div class="map-hero"><div><div class="eyebrow">SUA JORNADA / ${e(state.classroom.name)}</div><h1>Conhecimento<br>que vira <span>ação.</span></h1><p class="lead">Olá, ${e(state.student.name.split(' ')[0])}. Cada aula pertence a uma disciplina da sua turma.</p><button class="primary" id="resume">${opened ? 'Ir para uma aula aberta ↗' : 'Ver meu passaporte ↗'}</button></div><div class="xp-console"><div class="console-top"><span>SEU PASSAPORTE DIGITAL</span><span class="live"></span></div><strong>${format(xp())}<small>XP</small></strong><span class="rank">${e(badgeName())}</span><div class="track"><i style="width:${Math.min(100, (total / 40) * 100)}%"></i></div><div class="console-stats"><span><b>${String(total).padStart(2, '0')}</b> missões aprovadas</span><span><b>${String(opened).padStart(2, '0')}</b> aulas abertas</span></div></div></div><div class="section-line"><div><div class="eyebrow">CONTEÚDOS DA SUA TURMA</div><h2>Aulas organizadas por disciplina.</h2></div><button class="ghost" id="refresh-map">↻ Atualizar conteúdos</button></div><div class="lesson-grid">${(
+    `<section class="page"><div class="map-hero"><div><div class="eyebrow">SUA JORNADA / ${e(state.classroom.name)}</div><h1>Conhecimento<br>que vira <span>ação.</span></h1><p class="lead">Olá, ${e(state.student.name.split(' ')[0])}. Cada aula pertence a uma disciplina da sua turma.</p><button class="primary" id="resume">${opened ? 'Ir para uma aula aberta ↗' : 'Ver meu passaporte ↗'}</button></div><div class="xp-console"><div class="console-top"><span>SEU PASSAPORTE DIGITAL</span><span class="live"></span></div><strong>${format(xp())}<small>XP</small></strong><span class="rank">${e(badgeName())}</span><div class="track"><i style="width:${Math.min(100, (total / courseTotals().missions) * 100)}%"></i></div><div class="console-stats"><span><b>${String(total).padStart(2, '0')}</b> missões aprovadas</span><span><b>${String(opened).padStart(2, '0')}</b> aulas abertas</span></div></div></div><div class="section-line"><div><div class="eyebrow">CONTEÚDOS DA SUA TURMA</div><h2>Aulas organizadas por disciplina.</h2></div><button class="ghost" id="refresh-map">↻ Atualizar conteúdos</button></div><div class="lesson-grid">${(
       state.lessons || []
     )
       .map(lesson => {

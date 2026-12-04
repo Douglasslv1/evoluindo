@@ -4,12 +4,12 @@ const { test } = require('node:test'),
   vm = require('node:vm');
 const { course, publicLesson } = require('../lib/course.cjs'),
   { grade } = require('../lib/grader.cjs');
-test('oitenta estações ampliam as dez aulas sem alterar as quarenta missões ou seus pontos', () => {
+test('oitenta estações ampliam as dez aulas sem alterar as missões ou seus pontos', () => {
   assert.equal(course.flatMap(l => l.study.blocks).length, 80);
-  assert.equal(course.flatMap(l => l.tasks).length, 40);
+  assert.equal(course.flatMap(l => l.tasks).length, 42);
   assert.equal(
     course.flatMap(l => l.tasks).reduce((n, t) => n + t.xp, 0),
-    4400
+    4500
   );
   for (const l of course) {
     assert.equal(l.study.blocks.length, 8);

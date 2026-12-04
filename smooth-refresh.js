@@ -56,7 +56,7 @@
         // XP e nota complementar vêm dos totais do servidor (report.summaries), com as mesmas funções da tabela.
         if (row.children[1]) row.children[1].innerHTML = rosterXpCell(student.id);
         if (row.children[2])
-          row.children[2].textContent = `${records.filter(item => item.status === 'approved').length} / 40`;
+          row.children[2].textContent = `${records.filter(item => item.status === 'approved').length} / ${courseTotals().missions}`;
         if (row.children[3])
           row.children[3].textContent =
             student.official_grade === null ? 'Não registrada' : student.official_grade + ' / 10';

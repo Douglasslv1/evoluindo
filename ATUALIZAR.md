@@ -30,7 +30,7 @@ Esta é uma atualização do mesmo sistema. O curso é comum a todos os grupos d
 ## O que foi preservado
 
 - Estrutura e registros do banco: grupos, alunos, códigos pessoais, entregas, notas e liberações.
-- Identificadores das quarenta missões e seus valores de XP: continuam sendo 4.400 XP possíveis no curso.
+- Identificadores das quarenta missões originais e seus valores de XP. Desde dezembro de 2026, a Aula 3 tem mais dois desafios (comandos de teclado, 50 XP cada): 42 missões e 4.500 XP possíveis no curso.
 - Acesso docente e acesso por código pessoal + PIN.
 - Regras de aprovação e revisão de respostas abertas.
 

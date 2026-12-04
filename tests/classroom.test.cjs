@@ -7,11 +7,12 @@ const { createService } = require('../lib/service.cjs'),
   { course, findTask, publicLesson, sheets } = require('../lib/course.cjs'),
   { grade } = require('../lib/grader.cjs'),
   { calculate } = require('../lib/formula.cjs');
-test('dez aulas, quarenta missões únicas e roteiro de 180 minutos por encontro', () => {
+test('dez aulas, 42 missões únicas e roteiro de 180 minutos por encontro', () => {
   assert.equal(course.length, 10);
   const tasks = course.flatMap(l => l.tasks);
-  assert.equal(tasks.length, 40);
-  assert.equal(new Set(tasks.map(t => t.id)).size, 40);
+  // 40 missões originais + 2 desafios de comandos básicos na Aula 3.
+  assert.equal(tasks.length, 42);
+  assert.equal(new Set(tasks.map(t => t.id)).size, 42);
   for (const l of course) {
     assert.equal(
       l.agenda.reduce((s, a) => s + a[1], 0),

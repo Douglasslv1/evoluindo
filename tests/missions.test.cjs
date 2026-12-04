@@ -29,8 +29,13 @@ test('a partir da Aula 3 não há atividade de texto livre: tudo é corrigido na
   }
   assert.equal(
     course.flatMap(lesson => lesson.tasks).reduce((sum, task) => sum + task.xp, 0),
-    4400,
-    'O total de XP do curso continua o mesmo.'
+    4500,
+    '4.400 XP das 40 missões originais + 2 desafios de 50 XP na Aula 3.'
+  );
+  // Os desafios de comandos básicos entram na Aula 3, antes do bônus.
+  assert.deepEqual(
+    course[2].tasks.map(task => task.id),
+    ['l3-editor', 'l3-revision', 'l3-format', 'l3-shortcuts', 'l3-keys', 'l3-bonus']
   );
   assert.equal(publicLesson(course[7]).tasks.find(task => task.id === 'l8-plan').answer, undefined);
 });

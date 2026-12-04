@@ -1,6 +1,6 @@
 # Interface — Laboratório digital (versão 3)
 
-Curso universal de Informática Básica: dez aulas de 180 minutos, 80 estações de estudo, 40 missões, acesso de alunos, XP e controle do professor. Os exemplos atendem a estudos, vida cotidiana e diferentes áreas profissionais. Visual em tons de areia e azul da identidade Evoluindo.
+Curso universal de Informática Básica: dez aulas de 180 minutos, 80 estações de estudo, 42 missões, acesso de alunos, XP e controle do professor. Os exemplos atendem a estudos, vida cotidiana e diferentes áreas profissionais. Visual em tons de areia e azul da identidade Evoluindo.
 
 ## Testar no computador
 
@@ -87,7 +87,7 @@ A Prova Padrão Grau Técnico não foi fornecida. A aula 10 oferece uma revisão
 
 - `npm run check`: sintaxe dos arquivos da aplicação.
 - `npm run format` / `npm run format:check`: formata ou confere o estilo do código com o Prettier (após `npm install`).
-- `npm test`: conteúdo, fórmulas, todas as 40 missões, bloqueios, contas, XP idempotente, devolutivas, isolamento entre alunos, reinício e recuperação de PIN.
+- `npm test`: conteúdo, fórmulas, todas as 42 missões, bloqueios, contas, XP idempotente, devolutivas, isolamento entre alunos, reinício e recuperação de PIN.
 - `npm run build`: gera dist com somente index.html, course.css, course-app.js, study.js e study.css. Conteúdo das aulas e correção ficam em lib, usados pela API.
 - Com o servidor aberto, `node tests/http-smoke.cjs`: verifica HTTP, origem, sessão e bloqueio de arquivos privados, sem criar conta.
 
@@ -123,7 +123,7 @@ Os arquivos app.js, content.js, style.css e verify.cjs da versão inicial foram 
 
 ## Atualização da versão 3
 
-Leia ATUALIZAR.md antes de substituir a publicação. O curso é comum a todos os grupos de acesso. A estrutura do banco, os códigos pessoais, os IDs das quarenta missões e seus valores de XP permanecem os mesmos (4.400 XP possíveis). As oitenta estações ampliam o estudo sem criar recompensas duplicadas.
+Leia ATUALIZAR.md antes de substituir a publicação. O curso é comum a todos os grupos de acesso. A estrutura do banco, os códigos pessoais, os IDs das quarenta missões originais e seus valores de XP permanecem os mesmos. Em dezembro de 2026 a Aula 3 ganhou dois desafios de revisão de comandos de teclado (50 XP cada): o curso passou a ter 42 missões e 4.500 XP possíveis. As oitenta estações ampliam o estudo sem criar recompensas duplicadas.
 
 Cada aula oferece oito blocos com tempos que somam 180 minutos, incluindo pausa, leitura comentada, demonstração e prática. A Aula 1 tem cerca de duas mil palavras de material e seis laboratórios livres, além do jogo de cabos e demais missões. Os tempos são sugestões de condução: somente ler o material não ocupa três horas.
 
